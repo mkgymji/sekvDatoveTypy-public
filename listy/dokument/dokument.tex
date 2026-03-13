@@ -1,0 +1,581 @@
+% =========================================================
+% dokument.tex -- Sekvenční datové typy: Listy
+% Seminář IVT, 3. ročník gymnázia
+%
+% Kompilace: XeLaTeX
+%   latexmk -xelatex -cd dokument/dokument.tex
+% =========================================================
+
+\documentclass[12pt, a4paper]{article}
+
+% --- Čeština ---
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+\usepackage{fontspec}
+
+% --- Okraje ---
+\usepackage[top=20mm, bottom=20mm, left=22mm, right=22mm]{geometry}
+
+% --- Grafika a diagramy ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes.misc, positioning}
+
+% --- Tabulky ---
+\usepackage{booktabs}
+\usepackage{array}
+
+% --- Rámečky ---
+\usepackage{mdframed}
+
+% --- Zdrojový kód ---
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{0,120,0}
+\definecolor{codepurple}{RGB}{120,0,140}
+\definecolor{codeblue}{RGB}{0,0,180}
+\definecolor{codegray}{RGB}{120,120,120}
+
+\lstdefinestyle{python}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codepurple},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=8pt,
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    framerule=0.4pt,
+    rulecolor=\color{gray!50},
+    tabsize=4,
+    captionpos=b,
+}
+\lstset{style=python}
+
+% --- České uvozovky ---
+\usepackage{csquotes}
+\newcommand{\uv}[1]{\enquote{#1}}
+
+% --- Hyperlinks (vždy poslední) ---
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black}
+
+% =========================================================
+% Rámečky
+% =========================================================
+\newmdenv[
+    linewidth=1pt,
+    linecolor=blue!60!black,
+    backgroundcolor=blue!4,
+    innertopmargin=8pt, innerbottommargin=8pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    skipabove=\baselineskip, skipbelow=\baselineskip,
+]{defbox}
+
+\newmdenv[
+    linewidth=1pt,
+    linecolor=orange!70!black,
+    backgroundcolor=orange!5,
+    innertopmargin=8pt, innerbottommargin=8pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    skipabove=\baselineskip, skipbelow=\baselineskip,
+]{notebox}
+
+% =========================================================
+% Titulní informace
+% =========================================================
+\title{Sekvenční datové typy\\[0.4em]
+       \large Listy (\texttt{list})}
+\date{2025/2026}
+
+% =========================================================
+\begin{document}
+% =========================================================
+
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================
+\section{Motivace: proč potřebujeme seznamy?}
+% =========================================================
+
+Představme si, že chceme v programu uložit jména všech třiceti studentů ve třídě.
+Kdybychom použili proměnné, museli bychom napsat:
+
+\begin{lstlisting}
+student1 = "Jana"
+student2 = "Petr"
+student3 = "Martin"
+# ... a takto dalších 27 krát
+\end{lstlisting}
+
+To je nesmyslné --- kdybychom pak chtěli vypsat všechna jména, museli bychom
+napsat třicet příkazů \texttt{print}.
+
+\begin{defbox}
+\textbf{Seznam} (\texttt{list}) je \emph{uspořádaná, indexovaná a měnitelná}
+kolekce prvků libovolného typu.
+Umožňuje uložit více hodnot do jedné proměnné a pracovat s nimi jako s celkem.
+\end{defbox}
+
+Řešení je jednoduché:
+
+\begin{lstlisting}
+studenti = ["Jana", "Petr", "Martin", "Lucie", "Tomáš"]
+for jmeno in studenti:
+    print(jmeno)
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Sekvenční datové typy v~Pythonu.}
+Řetězce (které jsme probírali), listy, n-tice (\texttt{tuple}) a slovníky
+(\texttt{dict}) jsou všechny příklady kolekcí.
+Jejich společným rysem je, že mají délku (\texttt{len}),
+dají se procházet cyklem \texttt{for} a podporují indexování.
+Největší rozdíl: řetězce jsou \emph{neměnitelné}, listy jsou \emph{měnitelné}.
+\end{notebox}
+
+% =========================================================
+\section{Vytváření seznamů}
+% =========================================================
+
+Seznam zapisujeme hranatými závorkami \texttt{[...]}, prvky oddělujeme čárkami.
+
+\begin{lstlisting}
+cisla  = [10, 11, 12, 13, 14, 15]           # číselný seznam
+jmena  = ["Jan", "Jarek", "Ian", "John"]    # řetězcový seznam
+hetero = ["Jiří", 5, 0.04, "Milan"]         # smíšené typy
+prazdny = []                                # prázdný seznam
+\end{lstlisting}
+
+Python povoluje v~jednom seznamu různé datové typy (čísla, řetězce, dokonce
+i~jiné seznamy). V~praxi ale mívají prvky stejný typ, jinak je s~nimi obtížně
+pracovat.
+
+\subsection{Ze sekvence a rozsahu}
+
+Funkce \texttt{list()} převede libovolný iterovatelný objekt na seznam.
+Nejčastěji ji používáme s~\texttt{range()}:
+
+\begin{lstlisting}
+od_range = list(range(5))     # [0, 1, 2, 3, 4]
+parne    = list(range(0, 10, 2))  # [0, 2, 4, 6, 8]
+pismena  = list("Ahoj")       # ['A', 'h', 'o', 'j']
+\end{lstlisting}
+
+% =========================================================
+\section{Indexování a slicing}
+% =========================================================
+
+Každý prvek má svůj \textbf{index} (pořadové číslo), číslovaný od nuly.
+Python navíc podporuje \textbf{záporné indexy} --- ty počítají od konce.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    cell/.style={rectangle, draw=gray!60, minimum width=1.4cm, minimum height=0.8cm,
+                 font=\ttfamily\large},
+    idx/.style={font=\small, text=blue!70!black},
+    nidx/.style={font=\small, text=orange!80!black},
+]
+\foreach \val/\i/\ni in {10/0/-5, 20/1/-4, 30/2/-3, 40/3/-2, 50/4/-1}{
+    \pgfmathsetmacro\xpos{\i * 1.6}
+    \node[cell] at (\xpos, 0) {\val};
+    \node[idx]  at (\xpos, 0.75) {\i};
+    \node[nidx] at (\xpos, -0.75) {\ni};
+}
+\node[left, idx]  at (-1.1, 0.75)  {index:};
+\node[left, nidx] at (-1.1, -0.75) {záp. index:};
+\node[left, font=\ttfamily] at (-1.1, 0) {cisla};
+\end{tikzpicture}
+\caption{Seznam \texttt{cisla = [10, 20, 30, 40, 50]} s~kladnými a~záporným indexy.}
+\label{fig:indexy}
+\end{figure}
+
+\begin{lstlisting}
+cisla = [10, 20, 30, 40, 50]
+print(cisla[0])    # 10  -- první prvek
+print(cisla[4])    # 50  -- pátý prvek
+print(cisla[-1])   # 50  -- poslední prvek (zkratka)
+print(cisla[-2])   # 40  -- předposlední
+\end{lstlisting}
+
+\subsection{Slicing --- výřezy}
+
+Stejně jako u~řetězců lze vybrat část seznamu zápisem \texttt{seznam[od:do]}.
+Výsledkem je nový seznam.
+
+\begin{lstlisting}
+cisla = [10, 20, 30, 40, 50]
+print(cisla[1:4])   # [20, 30, 40] -- index 1, 2, 3 (4 se nezapočítá)
+print(cisla[:3])    # [10, 20, 30] -- od začátku
+print(cisla[2:])    # [30, 40, 50] -- do konce
+print(cisla[::-1])  # [50, 40, 30, 20, 10] -- obrácené pořadí
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Slicing funguje stejně u~řetězců i~u~listů.}
+Pravidlo \texttt{[od:do:krok]} je totožné.
+Hodnota \texttt{do} nikdy nepatří do výsledku; říkáme, že je to \emph{exkluzivní} konec.
+\end{notebox}
+
+% =========================================================
+\section{Procházení (iterace)}
+% =========================================================
+
+Seznam lze procházet dvěma způsoby --- pomocí indexu nebo přímo přes prvky.
+
+\begin{lstlisting}[caption={Iterace pomocí cyklu \texttt{while} (s indexem).}]
+cisla = [10, 20, 30, 40, 50]
+i = 0
+while i < len(cisla):
+    prvek = cisla[i]
+    print(prvek)
+    i += 1
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Iterace pomocí cyklu \texttt{for} (přímý přístup k prvkům).}]
+for prvek in cisla:
+    print(prvek)
+\end{lstlisting}
+
+Varianta s~\texttt{for} je čitelnější a~pythoničtější.
+Cyklus \texttt{while} s~indexem se hodí, když potřebujeme index uvnitř cyklu
+(např. pro porovnání sousedních prvků).
+
+% =========================================================
+\section{Operátory}
+% =========================================================
+
+Operátory \texttt{+}, \texttt{*}, \texttt{len}, \texttt{in} a \texttt{not in}
+fungují u~listů podobně jako u~řetězců.
+
+\begin{lstlisting}
+a = [0, 1, 2]
+b = [3, 4, 5]
+c = a + b          # [0, 1, 2, 3, 4, 5]  -- zřetězení
+d = a * 3          # [0, 1, 2, 0, 1, 2, 0, 1, 2]  -- opakování
+n = len(c)         # 6
+print(5 in c)      # True
+print(9 in c)      # False
+print(9 not in c)  # True
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operátor & Příklad & Výsledek \\ \midrule
+\texttt{+}      & \texttt{[1,2] + [3,4]}   & \texttt{[1, 2, 3, 4]} \\
+\texttt{*}      & \texttt{[0] * 4}         & \texttt{[0, 0, 0, 0]} \\
+\texttt{len()}  & \texttt{len([10,20,30])} & \texttt{3} \\
+\texttt{in}     & \texttt{2 in [1,2,3]}    & \texttt{True} \\
+\texttt{not in} & \texttt{9 not in [1,2]}  & \texttt{True} \\
+\texttt{[i]}    & \texttt{[10,20,30][1]}   & \texttt{20} \\
+\texttt{[i:j]}  & \texttt{[10,20,30][1:]}  & \texttt{[20, 30]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =========================================================
+\section{Mutabilita --- seznam je měnitelný}
+% =========================================================
+
+Zásadní rozdíl mezi listem a řetězcem: \textbf{list je mutable}
+(měnitelný), řetězec je \textbf{immutable} (neměnitelný).
+
+\begin{lstlisting}
+cisla   = [10, 11, 21, 31, 41, 51]
+pozdrav = "Ahoj"
+
+cisla[2]  = 55      # OK -- list lze měnit přes index
+# pozdrav[2] = "i"  # CHYBA: TypeError -- string nelze měnit
+\end{lstlisting}
+
+\begin{defbox}
+\textbf{Mutabilita} (\emph{mutable} = měnitelný) znamená, že objekt
+lze upravovat na místě --- bez vytváření nové proměnné.
+Python \texttt{list} je mutable; Python \texttt{str} je immutable.
+\end{defbox}
+
+\subsection{Pozor na sdílení referencí!}
+
+Přiřazením \texttt{b = a} \emph{nevznikne kopie} seznamu.
+Obě proměnné ukazují na \textbf{stejný objekt} v~paměti.
+
+\begin{lstlisting}
+a = [1, 2, 3]
+b = a          # b je ALIAS, ne kopie!
+b[0] = 99
+print("a:", a) # [99, 2, 3] -- změna se projevila i v a!
+print("b:", b) # [99, 2, 3]
+\end{lstlisting}
+
+\begin{lstlisting}
+# Opravdová kopie:
+b = a.copy()   # nebo: b = a[:]
+b[0] = 99
+print("a:", a) # [1, 2, 3] -- a zůstalo nezměněné
+print("b:", b) # [99, 2, 3]
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Analogie s~řetězci.}
+Protože řetězce jsou immutable, přiřazení \texttt{pozdrav = "Hi!"}
+vždy vytvoří \emph{nový} objekt --- nelze \uv{omylem} sdílet referenci
+a změnit řetězec přes jinou proměnnou.
+U~listů tato ochrana neexistuje, proto je třeba opatrnosti.
+\end{notebox}
+
+% =========================================================
+\section{Přidávání prvků}
+% =========================================================
+
+Pro přidávání prvků do existujícího seznamu slouží metody \texttt{append}
+a~\texttt{extend}.
+
+\begin{lstlisting}[caption={Metoda \texttt{append} --- přidá jeden prvek na konec.}]
+cities = []
+cities.append("Praha")    # ["Praha"]
+cities.append("Brno")     # ["Praha", "Brno"]
+cities.append("Ostrava")  # ["Praha", "Brno", "Ostrava"]
+print(cities)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Metoda \texttt{extend} --- rozšíří seznam o jiný iterovatelný objekt.}]
+cities.extend(["Plzeň", "Liberec"])  # přidá dva prvky najednou
+cities.extend(range(3))              # přidá 0, 1, 2 jako čísla
+print(cities)
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Rozdíl: \texttt{append} vs \texttt{extend}.}
+\texttt{append(x)} přidá \texttt{x} jako jeden celek (i~když je to seznam --- vloží ho jako prvek).
+\texttt{extend(x)} rozloží \texttt{x} na prvky a každý přidá zvlášť.
+
+\begin{lstlisting}
+a = [1, 2]
+b = [1, 2]
+a.append([3, 4])   # [1, 2, [3, 4]]  -- seznam jako prvek
+b.extend([3, 4])   # [1, 2, 3, 4]    -- prvky rozkopírované
+\end{lstlisting}
+\end{notebox}
+
+% =========================================================
+\section{Mazání prvků}
+% =========================================================
+
+Pro mazání máme čtyři možnosti.
+
+\begin{lstlisting}[caption={Srovnání způsobů mazání ze seznamu.}]
+cisla = [10, 20, 30, 40, 50]
+
+del cisla[2]         # smaže prvek na daném indexu: [10, 20, 40, 50]
+
+karta = cisla.pop()  # odebere a VRÁTÍ poslední prvek: karta = 50
+                     # cisla = [10, 20, 40]
+
+cisla.remove(20)     # odstraní první výskyt hodnoty 20
+                     # cisla = [10, 40]
+
+cisla.clear()        # vyprázdní celý seznam: cisla = []
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Příkaz / metoda   & Co smaže                  & Vrací   \\ \midrule
+\texttt{del s[i]} & prvek na indexu \texttt{i} & nic     \\
+\texttt{s.pop()}  & poslední prvek            & odstraněný prvek \\
+\texttt{s.pop(i)} & prvek na indexu \texttt{i} & odstraněný prvek \\
+\texttt{s.remove(x)} & první výskyt hodnoty \texttt{x} & nic \\
+\texttt{s.clear()} & všechny prvky            & nic     \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{notebox}
+\textbf{\texttt{remove} hledá podle hodnoty, \texttt{del} a \texttt{pop} podle indexu.}
+Pokud hodnota v~seznamu není, \texttt{remove} vyhodí chybu \texttt{ValueError}.
+Proto ji vždy nejdříve ověřte operátorem \texttt{in}:
+\begin{lstlisting}
+if "♥A" in balicek:
+    balicek.remove("♥A")
+\end{lstlisting}
+\end{notebox}
+
+% =========================================================
+\section{Řazení}
+% =========================================================
+
+Metoda \texttt{sort()} seřadí seznam \textbf{na místě} (in-place) --- změní
+původní seznam, nevytvoří nový.
+
+\begin{lstlisting}
+seznam = [4, 7, 8, 3, 5, 2]
+seznam.sort()                 # [2, 3, 4, 5, 7, 8] -- vzestupně
+seznam.sort(reverse=True)     # [8, 7, 5, 4, 3, 2] -- sestupně
+
+jmena = ["Čau", "Ahoj", "Hi", "Papa"]
+jmena.sort()                  # ['Ahoj', 'Čau', 'Hi', 'Papa']
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{\texttt{sort()} vs \texttt{sorted()}.}
+\texttt{sort()} mění původní seznam, nic nevrací.
+\texttt{sorted(seznam)} vrátí \emph{nový} seřazený seznam, původní nechá nedotčený.
+Příklad: \texttt{serazeny = sorted(seznam)}
+\end{notebox}
+
+% =========================================================
+\section{Praktický příklad: balíček karet}
+% =========================================================
+
+Klasická ukázka toho, jak seznam a~vnořené cykly umožňují vygenerovat
+velké množství dat jednoduše:
+
+\begin{lstlisting}[caption={Vytvoření celého balíčku hracích karet.}]
+balicek = []
+for barva in ['♠', '♥', '♦', '♣']:
+    for hodnota in list(range(2, 11)) + ['J', 'Q', 'K', 'A']:
+        balicek.append(str(hodnota) + barva)
+
+print(len(balicek))   # 52
+print(balicek[:5])    # ['2♠', '3♠', '4♠', '5♠', '6♠']
+\end{lstlisting}
+
+Vnitřní cyklus pro každou barvu projde 13 hodnot (2--10, J, Q, K, A).
+Výsledek: 4 × 13 = 52 karet, přesně jako v~opravdovém balíčku.
+
+% =========================================================
+\section{List comprehension}
+% =========================================================
+
+\textbf{List comprehension} je kompaktní zápis pro vytvoření nového seznamu
+na základě jiného --- jedním řádkem místo několika.
+
+\begin{lstlisting}[caption={Tradiční přístup (explicitní cyklus).}]
+ovoce  = ["apple", "banana", "cherry", "kiwi", "mango"]
+ovoceA = []
+for x in ovoce:
+    if "a" in x:
+        ovoceA.append(x)
+# výsledek: ['apple', 'banana', 'mango']
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Totéž pomocí list comprehension.}]
+ovoceB = [x for x in ovoce if "a" in x]
+# výsledek: ['apple', 'banana', 'mango']
+\end{lstlisting}
+
+\begin{defbox}
+\textbf{Obecná forma list comprehension:}
+\[
+    \texttt{[výraz \textbf{for} prvek \textbf{in} sekvence \textbf{if} podmínka]}
+\]
+Část \texttt{if podmínka} je volitelná.
+Výsledkem je vždy nový seznam; původní zůstane nezměněný.
+\end{defbox}
+
+Další příklady:
+
+\begin{lstlisting}
+cisla  = [1, 2, 3, 4, 5]
+druhe  = [x**2 for x in cisla]           # [1, 4, 9, 16, 25]
+sude   = [x for x in cisla if x % 2 == 0] # [2, 4]
+\end{lstlisting}
+
+% =========================================================
+\section{Vícerozměrné seznamy}
+% =========================================================
+
+Seznam může obsahovat jako prvky další seznamy.
+Takový \textbf{seznam seznamů} funguje jako tabulka (matice) nebo
+databázová tabulka.
+
+\begin{lstlisting}
+studenti = [
+    ["Jirka", "7.A", 1.28],
+    ["Fanda", "3.A", 2.33],
+    ["Jana",  "3.B", 1.10],
+]
+
+print(studenti[1])         # ["Fanda", "3.A", 2.33]
+print(studenti[2][0])      # "Jana"
+print(studenti[0][2])      # 1.28
+\end{lstlisting}
+
+Přístup na konkrétní prvek: \texttt{studenti[řádek][sloupec]}.
+Indexování funguje stejně jako u~jednorozměrného seznamu, jen ve dvou krocích.
+
+\begin{lstlisting}[caption={Procházení vícerozměrného seznamu.}]
+for student in studenti:
+    jmeno, trida, prumer = student   # rozbalení (unpacking)
+    print(f"{jmeno:8} {trida}  průměr {prumer:.2f}")
+\end{lstlisting}
+
+% =========================================================
+\section{Bonus: pokročilé řazení}
+% =========================================================
+
+Metoda \texttt{sort()} umí řadit i~vícerozměrné seznamy, pokud ji řekneme,
+\emph{podle čeho} má řadit. K~tomu slouží parametr \texttt{key=}.
+
+\begin{lstlisting}
+def tisk(tabulka):
+    for radek in tabulka:
+        for sloupec in radek:
+            print(f"{sloupec:10}", end="")
+        print()
+
+tabulka = [["Adam", 3], ["Cyril", 1], ["Dan", 2]]
+
+tabulka.sort(key=lambda x: x[1])              # podle druhého sloupce (čísla)
+tabulka.sort(key=lambda x: x[1], reverse=True) # sestupně
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Lambda funkce} je anonymní (bezejmenná) funkce zapsaná na jednom řádku.
+\texttt{lambda x: x[1]} je zkratka za:
+\begin{lstlisting}
+def klic(x):
+    return x[1]
+\end{lstlisting}
+Lambda funkce se probírají podrobněji v~samostatné lekci.
+Zde je důležité pochopit, \emph{co} sort dělá --- klíč mu říká,
+\uv{porovnej prvky tohoto seznamu} podle jejich druhé položky.
+\end{notebox}
+
+% =========================================================
+\section{Přehled metod}
+% =========================================================
+
+\begin{center}
+\begin{tabular}{@{}lp{8cm}@{}}
+\toprule
+Metoda & Popis \\ \midrule
+\texttt{s.append(x)}    & Přidá \texttt{x} na konec \\
+\texttt{s.extend(t)}    & Rozšíří \texttt{s} o prvky z~\texttt{t} \\
+\texttt{s.insert(i, x)} & Vloží \texttt{x} na index \texttt{i} \\
+\texttt{s.pop()}        & Odebere a vrátí poslední prvek \\
+\texttt{s.pop(i)}       & Odebere a vrátí prvek na indexu \texttt{i} \\
+\texttt{s.remove(x)}    & Odstraní první výskyt \texttt{x} \\
+\texttt{s.clear()}      & Vyprázdní seznam \\
+\texttt{s.sort()}       & Seřadí seznam (in-place) \\
+\texttt{s.sort(reverse=True)} & Seřadí sestupně (in-place) \\
+\texttt{s.reverse()}    & Obrátí pořadí (in-place) \\
+\texttt{s.copy()}       & Vrátí mělkou kopii \\
+\texttt{s.count(x)}     & Spočítá výskyty \texttt{x} \\
+\texttt{s.index(x)}     & Vrátí index prvního výskytu \texttt{x} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

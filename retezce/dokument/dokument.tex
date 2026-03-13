@@ -1,0 +1,608 @@
+% =========================================================
+% dokument.tex -- Sekvenční datové typy: Řetězce
+% Seminář IVT, 3. ročník gymnázia
+%
+% Kompilace: XeLaTeX
+%   latexmk -xelatex -cd dokument/dokument.tex
+% =========================================================
+
+\documentclass[12pt, a4paper]{article}
+
+% --- Čeština ---
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+\usepackage{fontspec}
+
+% --- Okraje ---
+\usepackage[top=20mm, bottom=20mm, left=22mm, right=22mm]{geometry}
+
+% --- Grafika a diagramy ---
+\usepackage{float}
+\usepackage{tikz}
+
+% --- Tabulky ---
+\usepackage{booktabs}
+\usepackage{array}
+
+% --- Rámečky ---
+\usepackage{mdframed}
+
+% --- Zdrojový kód ---
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{0,120,0}
+\definecolor{codepurple}{RGB}{120,0,140}
+\definecolor{codeblue}{RGB}{0,0,180}
+\definecolor{codegray}{RGB}{120,120,120}
+
+\lstdefinestyle{python}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codepurple},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=8pt,
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    framerule=0.4pt,
+    rulecolor=\color{gray!50},
+    tabsize=4,
+    captionpos=b,
+}
+\lstset{style=python}
+
+% --- České uvozovky ---
+\usepackage{csquotes}
+\newcommand{\uv}[1]{\enquote{#1}}
+
+% --- Hyperlinks (vždy poslední) ---
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black}
+
+% =========================================================
+% Rámečky
+% =========================================================
+\newmdenv[
+    linewidth=1pt,
+    linecolor=blue!60!black,
+    backgroundcolor=blue!4,
+    innertopmargin=8pt, innerbottommargin=8pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    skipabove=\baselineskip, skipbelow=\baselineskip,
+]{defbox}
+
+\newmdenv[
+    linewidth=1pt,
+    linecolor=orange!70!black,
+    backgroundcolor=orange!5,
+    innertopmargin=8pt, innerbottommargin=8pt,
+    innerleftmargin=10pt, innerrightmargin=10pt,
+    skipabove=\baselineskip, skipbelow=\baselineskip,
+]{notebox}
+
+% =========================================================
+\title{Sekvenční datové typy\\[0.4em]
+       \large Řetězce (\texttt{str})}
+\date{2025/2026}
+
+% =========================================================
+\begin{document}
+% =========================================================
+
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================
+\section{Co je řetězec?}
+% =========================================================
+
+\begin{defbox}
+\textbf{Řetězec} (\texttt{str}) je \emph{neměnitelná, uspořádaná sekvence znaků}.
+Každý znak má svůj index (pořadové číslo). Řetězce patří mezi
+\textbf{sekvenční datové typy} --- spolu s listy, n-ticemi a dalšími.
+\end{defbox}
+
+Řetězce slouží k ukládání a zpracování textu --- jmen, vět, kódu, souborových cest
+nebo čehokoliv, co chceme vyjádřit jako posloupnost znaků.
+
+Python \texttt{str} je od verze 3 vždy \textbf{Unicode} --- přirozeně pracuje
+s češtinou, emoji i libovolnými znaky z celého světa.
+
+% =========================================================
+\section{Literály --- způsoby zápisu}
+% =========================================================
+
+Řetězec lze zapsat čtyřmi základními způsoby:
+
+\begin{lstlisting}
+s1 = "Ahoj světe"      # dvojité uvozovky
+s2 = 'Ahoj světe'      # jednoduché uvozovky (stejné jako "")
+s3 = """Tento text
+má více řádků."""       # trojité uvozovky -- víceřádkový řetězec
+s4 = '''Taky více
+řádků.'''              # trojité jednoduché uvozovky
+\end{lstlisting}
+
+Všechny čtyři zápisy jsou ekvivalentní. Důvod existence obou typů uvozovek:
+lze vložit jeden typ dovnitř druhého bez escapování.
+
+\begin{lstlisting}
+print("řekl jsem 'ahoj'")   # OK -- '' uvnitř ""
+print('řekl jsem "ahoj"')   # OK -- "" uvnitř ''
+\end{lstlisting}
+
+\subsection{Prefixy řetězců}
+
+Před úvodní uvozovku lze přidat prefix, který změní chování řetězce:
+
+\begin{lstlisting}
+r"C:\nový\temp"    # raw -- zpětné lomítko je literální (ne řídící znak)
+f"Ahoj, {jmeno}!"  # f-string -- umožňuje vkládání výrazů do {}
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Prefix \texttt{u}} (unicode) existuje, ale v~Python~3 je zbytečný ---
+všechny řetězce jsou Unicode automaticky.
+Historicky se používal v~Pythonu~2 pro odlišení Unicode řetězců.
+\end{notebox}
+
+% =========================================================
+\section{Speciální znaky}
+% =========================================================
+
+Uvnitř řetězce lze zapsat znaky, které nelze napsat přímo, pomocí
+\textbf{řídicích sekvencí} (escape sequences):
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Sekvence & Název & Příklad výstupu \\ \midrule
+\texttt{\textbackslash n}  & nový řádek        & přechod na další řádek \\
+\texttt{\textbackslash t}  & tabulátor         & zarovnání na zarážku \\
+\texttt{\textbackslash \textbackslash} & zpětné lomítko  & \texttt{\textbackslash} \\
+\texttt{\textbackslash '}  & jednoduchá uvozovka & \texttt{'} uvnitř \texttt{''} \\
+\texttt{\textbackslash "}  & dvojitá uvozovka  & \texttt{"} uvnitř \texttt{""} \\
+\texttt{\textbackslash xHH} & ASCII hex kód   & \texttt{\textbackslash x41} = \texttt{A} \\
+\texttt{\textbackslash uHHHH} & Unicode 4~hex & \texttt{\textbackslash u010D} = \texttt{č} \\
+\texttt{\textbackslash UHHHHHHHH} & Unicode 8~hex & \texttt{\textbackslash U0001F642} = 🙂 \\
+\texttt{\textbackslash N\{název\}} & Unicode dle názvu & \texttt{\textbackslash N\{BLACK CHESS KNIGHT\}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lstlisting}
+print("řádek 1\nřádek 2")     # dva řádky
+print("jméno:\tJana")          # tabulátor
+print("C:\\Users\\Jan")        # cesta (dvojité lomítko)
+print("\x41\x42\x43")          # 'ABC'
+print("\U0001F642")             # 🙂
+print("\N{BLACK CHESS KNIGHT}") # ♞
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Raw string} (prefix \texttt{r}) vypne zpracování řídicích sekvencí.
+Hodí se zejména pro Windows cesty nebo regulární výrazy:
+\begin{lstlisting}
+cesta = r"C:\Users\Jan\nové"  # \n se NEBERE jako nový řádek
+\end{lstlisting}
+\end{notebox}
+
+% =========================================================
+\section{Základní operace}
+% =========================================================
+
+Operátory se řetězci fungují analogicky s~listy:
+
+\begin{lstlisting}
+s = "Ahoj"
+t = " světe"
+print(s + t)        # "Ahoj světe"  -- zřetězení
+print(s * 3)        # "AhojAhojAhoj"  -- opakování
+print(len(s))       # 4  -- délka
+print("ho" in s)    # True  -- test přítomnosti
+print("xy" not in s) # True
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Operátor \texttt{+} vyžaduje dva řetězce.}
+Nelze přímo zřetězit řetězec s~číslem --- musíme použít \texttt{str()}:
+\begin{lstlisting}
+vek = 17
+# print("Věk: " + vek)         # CHYBA: TypeError
+print("Věk: " + str(vek))      # "Věk: 17" -- správně
+print(f"Věk: {vek}")           # f-string je elegantnější
+\end{lstlisting}
+\end{notebox}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operátor & Příklad & Výsledek \\ \midrule
+\texttt{+}      & \texttt{"Ahoj" + " Petr"}     & \texttt{"Ahoj Petr"} \\
+\texttt{*}      & \texttt{"ha" * 3}             & \texttt{"hahaha"} \\
+\texttt{len()}  & \texttt{len("Python")}        & \texttt{6} \\
+\texttt{in}     & \texttt{"hon" in "Python"}    & \texttt{True} \\
+\texttt{not in} & \texttt{"xyz" not in "Ahoj"}  & \texttt{True} \\
+\texttt{str()}  & \texttt{str(42)}              & \texttt{"42"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =========================================================
+\section{Funkce \texttt{print()} --- parametry}
+% =========================================================
+
+Funkce \texttt{print()} přijímá libovolný počet argumentů a dva důležité
+pojmenované parametry:
+
+\begin{lstlisting}
+# sep -- oddělovač mezi hodnotami (výchozí: mezera)
+print("Jan", "Petr", "Eva")             # "Jan Petr Eva"
+print("Jan", "Petr", "Eva", sep=", ")   # "Jan, Petr, Eva"
+print("Jan", "Petr", "Eva", sep="\n")   # každé jméno na řádek
+
+# end -- ukončovací znak (výchozí: nový řádek \n)
+print("Řádek 1 ", end="")              # nevytiskne nový řádek
+print("pokračování")                   # vypíše na stejný řádek
+print("---", end="\n\n")              # dva nové řádky za sebou
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Hluboké formátování} (šířka sloupců, zarovnání, počet desetinných
+míst, hexadecimální výstup atd.) probíráme v~samostatné lekci
+věnované formátování výstupu.
+\end{notebox}
+
+% =========================================================
+\section{F-stringy --- vkládání výrazů}
+% =========================================================
+
+\begin{defbox}
+\textbf{F-string} (formátovaný řetězcový literál) je řetězec s~prefixem \texttt{f},
+který umožňuje vkládat hodnoty proměnných a výsledky výrazů přímo do textu.
+Výrazy uzavíráme do složených závorek \texttt{\{...\}}.
+\end{defbox}
+
+\begin{lstlisting}
+jmeno = "Jana"
+vek   = 17
+
+# Základní vložení proměnné:
+print(f"Jmenuji se {jmeno} a je mi {vek} let.")
+
+# Výrazy a volání metod:
+print(f"Za rok mi bude {vek + 1} let.")
+print(f"Jméno velkými: {jmeno.upper()}")
+print(f"Délka jména: {len(jmeno)} písmen")
+
+# Více proměnných:
+a, b = 7, 3
+print(f"{a} + {b} = {a + b}, součin = {a * b}")
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{F-string vs zřetězení.}
+F-stringy jsou čitelnější a automaticky převádějí hodnoty na řetězec ---
+nemusíte volat \texttt{str()}. Pro složité formátování (zarovnání, počet
+desetinných míst) využíváme specifikátory uvnitř \texttt{\{výraz:specifikátor\}} ---
+probírají se v~lekci o~formátování.
+\end{notebox}
+
+% =========================================================
+\section{Řetězec jako sekvenční typ}
+% =========================================================
+
+Řetězec je sekvence --- každý znak má svůj \textbf{index},
+číslovaný od nuly.
+Python navíc podporuje \textbf{záporné indexy} počítané od konce.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    cell/.style={rectangle, draw=gray!60, minimum width=1.25cm, minimum height=0.8cm,
+                 font=\ttfamily\large},
+    idx/.style={font=\small, text=blue!70!black},
+    nidx/.style={font=\small, text=orange!80!black},
+]
+\foreach \val/\i/\ni in {č/0/-8, o/1/-7, k/2/-6, o/3/-5, l/4/-4, á/5/-3, d/6/-2, a/7/-1}{
+    \pgfmathsetmacro\xpos{\i * 1.4}
+    \node[cell] at (\xpos, 0) {\val};
+    \node[idx]  at (\xpos, 0.72) {\i};
+    \node[nidx] at (\xpos, -0.72) {\ni};
+}
+\node[left, idx]  at (-1.05, 0.72)  {index:};
+\node[left, nidx] at (-1.05, -0.72) {záp.~index:};
+\node[left, font=\ttfamily] at (-1.05, 0) {slovo};
+\end{tikzpicture}
+\caption{Řetězec \texttt{slovo = "čokoláda"} s~kladnými a~záporným indexy.}
+\label{fig:indexy_retezec}
+\end{figure}
+
+\begin{lstlisting}
+slovo = "čokoláda"
+print(slovo[0])     # 'č'  -- první znak
+print(slovo[4])     # 'l'
+print(slovo[-1])    # 'a'  -- poslední znak
+print(slovo[-2])    # 'd'  -- předposlední
+\end{lstlisting}
+
+\subsection{Slicing --- výřezy}
+
+Zápisem \texttt{řetězec[od:do:krok]} vybereme část řetězce.
+Výsledkem je vždy nový řetězec.
+
+\begin{lstlisting}
+slovo = "čokoláda"
+print(slovo[0:4])   # 'čoko'  -- indexy 0, 1, 2, 3
+print(slovo[:4])    # 'čoko'  -- od začátku (totéž)
+print(slovo[4:])    # 'láda'  -- do konce
+print(slovo[-3:])   # 'áda'  -- poslední 3 znaky
+print(slovo[:])     # 'čokoláda'  -- kopie celého řetězce
+print(slovo[::2])   # 'čkld'  -- každý druhý znak
+print(slovo[::-1])  # 'adálokoč'  -- obrácený řetězec
+\end{lstlisting}
+
+\begin{defbox}
+\textbf{Pravidla slicingu:}
+\begin{itemize}
+    \item \texttt{[od:do]} --- indexy \texttt{od, od+1, \ldots, do-1} (\texttt{do} je exkluzivní)
+    \item \texttt{[:do]} --- od začátku
+    \item \texttt{[od:]} --- do konce
+    \item \texttt{[::krok]} --- každý \texttt{krok}-tý znak
+    \item \texttt{[::-1]} --- zprava doleva (obrácení)
+\end{itemize}
+\end{defbox}
+
+% =========================================================
+\section{Neměnitelnost (immutable)}
+% =========================================================
+
+Řetězce jsou v~Pythonu \textbf{immutable} (neměnitelné) --- nelze změnit
+jednotlivý znak na místě. Každá \uv{úprava} ve skutečnosti vytváří
+nový řetězec.
+
+\begin{lstlisting}
+slovo = "Ahoj"
+slovo[0] = "a"    # CHYBA: TypeError: 'str' object does not support item assignment
+\end{lstlisting}
+
+Správný způsob --- sestavit nový řetězec:
+
+\begin{lstlisting}
+slovo = "Ahoj"
+slovo = "a" + slovo[1:]   # 'ahoj' -- nový objekt
+\end{lstlisting}
+
+\begin{defbox}
+\textbf{Immutable vs mutable.}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Typ & Mutabilita & Změna prvku \\ \midrule
+\texttt{str}  & immutable & \texttt{s[0] = 'a'} → chyba \\
+\texttt{list} & mutable   & \texttt{l[0] = 'a'} → OK \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{defbox}
+
+\subsection{Proč aliasing u řetězců nevadí}
+
+Připomeňme si přiřazení proměnných:
+
+\begin{lstlisting}
+slovo2 = slovo     # slovo2 ukazuje na stejný objekt jako slovo
+slovo  = "Čau"    # slovo nyní ukazuje na NOVÝ objekt
+print(slovo)       # 'Čau'
+print(slovo2)      # 'Ahoj'  -- nezměněno!
+\end{lstlisting}
+
+Protože řetězce nelze měnit na místě, alias\-ing nenastí\-né vedlejší efekty
+(oproti listům, kde úprava přes jeden alias mění data i~pod druhým aliasem).
+
+% =========================================================
+\section{Procházení (iterace)}
+% =========================================================
+
+Řetězec lze procházet cyklem \texttt{for} (přímý přístup ke znakům)
+nebo cyklem \texttt{while} (s~indexem).
+
+\begin{lstlisting}[caption={Iterace pomocí \texttt{for}.}]
+text = "Ahoj"
+for znak in text:
+    print(znak, end=" ")   # A h o j
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Iterace pomocí \texttt{while} (když potřebujeme index).}]
+i = 0
+while i < len(text):
+    print(text[i], end=" ")
+    i += 1
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Funkce \texttt{enumerate} --- index a hodnota zároveň.}]
+for i, znak in enumerate("Ahoj"):
+    print(f"[{i}] = '{znak}'")
+# [0] = 'A'
+# [1] = 'h'
+# [2] = 'o'
+# [3] = 'j'
+\end{lstlisting}
+
+% =========================================================
+\section{Metody řetězce}
+% =========================================================
+
+\begin{defbox}
+\textbf{Metoda} je funkce \uv{přilepená} na datový typ.
+Volá se zápisem \texttt{hodnota.metoda(argumenty)}.
+Protože řetězec je immutable, žádná metoda jej nemění na místě ---
+vždy vrátí nový řetězec (nebo jiný výsledek).
+\end{defbox}
+
+\subsection{Změna velikosti písmen}
+
+\begin{lstlisting}
+s = "ahoj světe"
+print(s.upper())       # 'AHOJ SVĚTE'  -- vše velká
+print(s.lower())       # 'ahoj světe'  -- vše malá
+print(s.capitalize())  # 'Ahoj světe'  -- první slovo velké
+print(s.title())       # 'Ahoj Světe'  -- každé slovo velké
+\end{lstlisting}
+
+\subsection{Ořezání mezer}
+
+\begin{lstlisting}
+s = "    hodně mezer    "
+print(s.strip())    # 'hodně mezer'  -- z obou stran
+print(s.lstrip())   # 'hodně mezer    '  -- jen zleva
+print(s.rstrip())   # '    hodně mezer'  -- jen zprava
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Typické použití \texttt{strip()}:} zpracování vstupu od uživatele.
+\begin{lstlisting}
+vstup = input("Zadejte jméno: ").strip()   # odstraní náhodné mezery
+if vstup.upper() == "ANO":                  # upper() pro case-insensitive porovnání
+    ...
+\end{lstlisting}
+\end{notebox}
+
+\subsection{Hledání v řetězci}
+
+\begin{lstlisting}
+s = "abrakadabra"
+print(s.count("a"))    # 5  -- počet výskytů podřetězce
+print(s.index("k"))    # 4  -- index prvního výskytu (ValueError pokud není)
+print(s.find("k"))     # 4  -- index prvního výskytu (-1 pokud není)
+print(s.find("xyz"))   # -1 -- nenalezeno (nevyhodí chybu)
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{\texttt{find()} vs \texttt{index()}.}
+Obě metody hledají podřetězec. Pokud ho nenajdou:
+\texttt{find()} vrátí \texttt{-1} --- bezpečnější pro podmíněné testování.
+\texttt{index()} vyhodí \texttt{ValueError} --- vhodné, když absence je chyba.
+\end{notebox}
+
+\subsection{Transformace}
+
+\begin{lstlisting}
+s = "ahoj světe"
+print(s.replace("ahoj", "čau"))   # 'čau světe'  -- nahradí první výskyt
+print(s.replace("e", "E"))        # 'ahoj světE'  -- nahradí VŠECHNY výskyty
+\end{lstlisting}
+
+\subsection{Split a join --- propojení s listy}
+
+Metody \texttt{split()} a \texttt{join()} slouží jako \uv{most} mezi řetězci
+a listy. Jsou to jedny z~nejpoužívanějších metod v~praxi.
+
+\begin{lstlisting}[caption={\texttt{split()} --- rozdělí řetězec na seznam slov.}]
+věta = "Jan Petr Eva Lucie"
+slova = věta.split()        # ['Jan', 'Petr', 'Eva', 'Lucie']
+print(len(slova))           # 4  -- počet slov
+
+datum = "2025-12-31"
+části = datum.split("-")    # ['2025', '12', '31']  -- dělení dle oddělovače
+\end{lstlisting}
+
+\begin{lstlisting}[caption={\texttt{join()} --- spojí seznam do řetězce (obrácená operace).}]
+print(" | ".join(slova))           # 'Jan | Petr | Eva | Lucie'
+print(", ".join(["A", "B", "C"])) # 'A, B, C'
+print("".join(["P", "y", "t"]))   # 'Pyt'  -- spojení bez oddělovače
+\end{lstlisting}
+
+\begin{notebox}
+\textbf{Prázdný oddělovač \texttt{""}} spojí prvky přímo za sebou bez mezer.
+Obráceně: \texttt{list("Ahoj")} rozbije řetězec na jednotlivé znaky ---
+\texttt{['A', 'h', 'o', 'j']}.
+\end{notebox}
+
+\subsection{Testovací metody}
+
+Metody vracející \texttt{True}/\texttt{False} jsou užitečné pro validaci vstupu:
+
+\begin{lstlisting}
+print("abc".isalpha())          # True  -- jen písmena
+print("123".isdigit())          # True  -- jen číslice
+print("abc123".isalnum())       # True  -- písmena nebo číslice
+print("   ".isspace())          # True  -- jen mezery
+print("Ahoj".startswith("Ah")) # True
+print("Ahoj".endswith("oj"))   # True
+\end{lstlisting}
+
+\subsection{Přehled nejčastějších metod}
+
+\begin{center}
+\begin{tabular}{@{}lp{8.5cm}@{}}
+\toprule
+Metoda & Popis \\ \midrule
+\texttt{s.upper()}       & Vše velká písmena \\
+\texttt{s.lower()}       & Vše malá písmena \\
+\texttt{s.capitalize()}  & První písmeno velké, ostatní malá \\
+\texttt{s.title()}       & Každé slovo s~velkým prvním písmenem \\
+\texttt{s.strip()}       & Odstraní bílé znaky z~obou stran \\
+\texttt{s.lstrip()}      & Odstraní bílé znaky zleva \\
+\texttt{s.rstrip()}      & Odstraní bílé znaky zprava \\
+\texttt{s.count(x)}      & Počet výskytů \texttt{x} \\
+\texttt{s.find(x)}       & Index prvního výskytu \texttt{x} (nebo $-1$) \\
+\texttt{s.index(x)}      & Index prvního výskytu \texttt{x} (nebo chyba) \\
+\texttt{s.replace(a, b)} & Nahradí všechny výskyty \texttt{a} za \texttt{b} \\
+\texttt{s.split()}       & Rozdělí na seznam (dle mezer) \\
+\texttt{s.split(x)}      & Rozdělí dle oddělovače \texttt{x} \\
+\texttt{s.join(lst)}     & Spojí prvky \texttt{lst} řetězcem \texttt{s} \\
+\texttt{s.startswith(x)} & \texttt{True} pokud začíná \texttt{x} \\
+\texttt{s.endswith(x)}   & \texttt{True} pokud končí \texttt{x} \\
+\texttt{s.isalpha()}     & \texttt{True} pokud jen písmena \\
+\texttt{s.isdigit()}     & \texttt{True} pokud jen číslice \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =========================================================
+\section{ASCII a Unicode}
+% =========================================================
+
+Každý znak má v~počítači číselnou reprezentaci --- svůj \textbf{kódový bod}.
+Python pracuje s~Unicode, které pokrývá přes 140\,000 znaků ze všech světových
+písem, symbolů i~emoji.
+
+\begin{lstlisting}
+print(ord("A"))     # 65  -- kódový bod znaku 'A'
+print(ord("a"))     # 97
+print(ord("Č"))     # 268  -- Unicode kódový bod
+
+print(chr(65))      # 'A'  -- znak s kódem 65
+print(chr(268))     # 'Č'
+print(chr(0x1F600)) # 😀  -- emoji (hexadecimální kód)
+\end{lstlisting}
+
+Tabulka vybraných kódových bodů ASCII (prvních 128 Unicode znaků):
+
+\begin{center}
+\begin{tabular}{@{}ccl@{\hspace{8mm}}ccl@{}}
+\toprule
+Kód & Znak & Popis & Kód & Znak & Popis \\ \midrule
+32  & \texttt{(mezera)} & mezera & 65--90 & \texttt{A--Z} & velká písmena \\
+48--57 & \texttt{0--9} & číslice & 97--122 & \texttt{a--z} & malá písmena \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{notebox}
+\textbf{Praktické využití \texttt{ord} a \texttt{chr}.}
+Kódové body umožňují pracovat se znaky jako s~čísly.
+Například: \texttt{ord("b") - ord("a") = 1} (b je o~jedno místo za a),
+\texttt{chr(ord("A") + 3) = "D"} (posunutí o~3 místa v~abecedě).
+Na tomto principu funguje Caesarova šifra.
+\end{notebox}
+
+\end{document}

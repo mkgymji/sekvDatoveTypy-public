@@ -1,0 +1,2 @@
+# Tato lekce nepouziva zadne externi Python balicky.
+# Vsechny demonstrace v listy.py pouzivaji jen stdlib.

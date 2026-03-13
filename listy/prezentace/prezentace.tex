@@ -1,0 +1,537 @@
+% =========================================================
+% prezentace.tex -- Sekvenční datové typy: Listy
+% Beamer prezentace, Seminář IVT, 3. ročník gymnázia
+%
+% Kompilace: XeLaTeX
+%   latexmk -xelatex -cd prezentace/prezentace.tex
+% =========================================================
+
+\documentclass[12pt]{beamer}
+
+% --- Téma ---
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamersize{text margin left=6mm, text margin right=6mm}
+
+% --- Čeština ---
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+\usepackage{fontspec}
+
+% --- Grafika ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.misc, positioning}
+
+% --- Tabulky ---
+\usepackage{booktabs}
+
+% --- Zdrojový kód ---
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{0,120,0}
+\definecolor{codepurple}{RGB}{120,0,140}
+\definecolor{codeblue}{RGB}{0,0,180}
+
+\lstdefinestyle{pyslide}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codepurple},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    framerule=0.4pt,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+}
+\lstset{style=pyslide}
+
+% --- Uvozovky ---
+\usepackage{csquotes}
+\newcommand{\uv}[1]{\enquote{#1}}
+
+% =========================================================
+% Titulní informace
+% =========================================================
+\title{Sekvenční datové typy}
+\subtitle{Listy (\texttt{list})}
+\author{Seminář IVT}
+\institute{3.~ročník gymnázia}
+\date{2025/2026}
+
+% =========================================================
+\begin{document}
+% =========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 1: Titulní strana
+% ----------------------------------------------------------
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 2: Obsah
+% ----------------------------------------------------------
+\begin{frame}{Obsah}
+    \tableofcontents
+\end{frame}
+
+% ==========================================================
+\section{Motivace}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 3: Proč potřebujeme listy?
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Proč nestačí proměnné?}
+
+    \begin{alertblock}{Problém}
+        Chceme uložit jména 30 studentů. Proměnné nestačí:
+    \end{alertblock}
+
+\begin{lstlisting}
+student1 = "Jana"
+student2 = "Petr"
+# ... a dalších 28 krát
+\end{lstlisting}
+
+    \pause
+    \begin{exampleblock}{Řešení: seznam (list)}
+\begin{lstlisting}
+studenti = ["Jana", "Petr", "Martin", "Lucie"]
+for jmeno in studenti:
+    print(jmeno)
+\end{lstlisting}
+    \end{exampleblock}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 4: Co je list?
+% ----------------------------------------------------------
+\begin{frame}{Co je seznam (\texttt{list})?}
+
+    \begin{block}{Definice}
+        \textbf{Seznam} je \emph{uspořádaná, indexovaná a měnitelná}
+        kolekce prvků libovolného typu.
+    \end{block}
+
+    \pause
+    \bigskip
+
+    \begin{columns}
+        \column{0.5\textwidth}
+        \begin{block}{Vytváření}
+\begin{lstlisting}
+cisla  = [10, 20, 30]
+jmena  = ["Jan", "Eva"]
+hetero = ["A", 5, 0.1]
+prazdny = []
+\end{lstlisting}
+        \end{block}
+
+        \column{0.46\textwidth}
+        \begin{exampleblock}{Klíčové vlastnosti}
+            \begin{itemize}
+                \item Indexování od 0
+                \item Může obsahovat cokoliv
+                \item \textbf{Měnitelný} (mutable)
+                \item Má délku (\texttt{len})
+            \end{itemize}
+        \end{exampleblock}
+    \end{columns}
+
+\end{frame}
+
+% ==========================================================
+\section{Indexování}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 5: Indexování a záporné indexy
+% ----------------------------------------------------------
+\begin{frame}{Indexování a záporné indexy}
+
+    \begin{center}
+    \begin{tikzpicture}[
+        cell/.style={rectangle, draw=gray!60, minimum width=1.3cm, minimum height=0.75cm,
+                     font=\ttfamily},
+        idx/.style={font=\scriptsize, text=blue!70!black},
+        nidx/.style={font=\scriptsize, text=orange!80!black},
+    ]
+    \foreach \val/\i/\ni in {10/0/-5, 20/1/-4, 30/2/-3, 40/3/-2, 50/4/-1}{
+        \pgfmathsetmacro\xpos{\i * 1.5}
+        \node[cell] at (\xpos, 0) {\val};
+        \node[idx]  at (\xpos, 0.65) {\i};
+        \node[nidx] at (\xpos, -0.65) {\ni};
+    }
+    \node[left, idx]  at (-0.85, 0.65)  {index:};
+    \node[left, nidx] at (-0.85, -0.65) {záp. index:};
+    \end{tikzpicture}
+    \end{center}
+
+    \pause
+
+\begin{lstlisting}
+cisla = [10, 20, 30, 40, 50]
+print(cisla[0])    # 10  -- první prvek
+print(cisla[-1])   # 50  -- poslední prvek
+print(cisla[1:4])  # [20, 30, 40]  -- slicing
+print(cisla[::-1]) # [50, 40, 30, 20, 10]  -- obrácení
+\end{lstlisting}
+
+\end{frame}
+
+% ==========================================================
+\section{Procházení a operátory}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 6: Iterace
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Procházení seznamu}
+
+    \begin{columns}
+        \column{0.48\textwidth}
+        \begin{block}{\texttt{while} (s indexem)}
+\begin{lstlisting}
+i = 0
+while i < len(cisla):
+    prvek = cisla[i]
+    print(prvek)
+    i += 1
+\end{lstlisting}
+        \end{block}
+
+        \pause
+        \column{0.48\textwidth}
+        \begin{exampleblock}{\texttt{for} (přímý přístup)}
+\begin{lstlisting}
+for prvek in cisla:
+    print(prvek)
+\end{lstlisting}
+        \end{exampleblock}
+    \end{columns}
+
+    \pause
+    \bigskip
+    \begin{alertblock}{Kdy použít \texttt{while}?}
+        Jen pokud potřebuji index uvnitř cyklu
+        (porovnání sousedů, mazání za chodu...).
+        Jinak vždy \texttt{for}.
+    \end{alertblock}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 7: Operátory
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Operátory se seznamy}
+
+\begin{lstlisting}
+a = [0, 1, 2]
+b = [3, 4, 5]
+c = a + b         # [0, 1, 2, 3, 4, 5]  -- zřetězení
+d = a * 3         # [0, 1, 2, 0, 1, 2, 0, 1, 2]
+print(len(c))     # 6
+print(5 in c)     # True
+print(9 not in c) # True
+\end{lstlisting}
+
+    \pause
+    \begin{exampleblock}{Srovnání s~řetězci}
+        Operátory \texttt{+}, \texttt{*}, \texttt{len()},
+        \texttt{in}, \texttt{[i]}, \texttt{[i:j]}
+        fungují stejně u~listů i~u~řetězců.
+    \end{exampleblock}
+
+\end{frame}
+
+% ==========================================================
+\section{Mutabilita}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 8: Mutable vs immutable
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Mutabilita: list vs řetězec}
+
+    \begin{columns}
+        \column{0.48\textwidth}
+        \begin{exampleblock}{List --- \textbf{mutable}}
+\begin{lstlisting}
+cisla = [10, 20, 30]
+cisla[1] = 99
+# cisla = [10, 99, 30] OK!
+\end{lstlisting}
+        \end{exampleblock}
+
+        \column{0.48\textwidth}
+        \begin{alertblock}{Řetězec --- \textbf{immutable}}
+\begin{lstlisting}
+s = "Ahoj"
+s[1] = "A"
+# TypeError!
+\end{lstlisting}
+        \end{alertblock}
+    \end{columns}
+
+    \pause
+    \bigskip
+
+    \begin{alertblock}{Pozor: sdílení referencí!}
+\begin{lstlisting}
+a = [1, 2, 3]
+b = a          # b je ALIAS, ne kopie!
+b[0] = 99
+print(a)       # [99, 2, 3] -- změnilo se i a!
+
+b = a.copy()   # správná kopie
+\end{lstlisting}
+    \end{alertblock}
+
+\end{frame}
+
+% ==========================================================
+\section{Přidávání a mazání}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 9: append a extend
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Přidávání prvků}
+
+\begin{lstlisting}
+cities = []
+cities.append("Praha")             # ["Praha"]
+cities.append("Brno")             # ["Praha", "Brno"]
+cities.extend(["Ostrava", "Plzeň"]) # přidá oba najednou
+\end{lstlisting}
+
+    \pause
+    \bigskip
+    \begin{block}{Rozdíl: \texttt{append} vs \texttt{extend}}
+\begin{lstlisting}
+a = [1, 2]
+a.append([3, 4])  # [1, 2, [3, 4]]  -- seznam jako prvek
+b = [1, 2]
+b.extend([3, 4])  # [1, 2, 3, 4]    -- prvky zvlášť
+\end{lstlisting}
+    \end{block}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 10: Mazání
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Mazání prvků}
+
+\begin{lstlisting}
+balicek = ["♦10", "♣J", "♥A", "♠2", "♠Q"]
+
+del balicek[0]         # smaže první:  ["♣J","♥A","♠2","♠Q"]
+
+karta = balicek.pop()  # odebere poslední, vrátí "♠Q"
+
+if "♥A" in balicek:
+    balicek.remove("♥A")  # odstraní první výskyt
+
+balicek.clear()        # vyprázdní: []
+\end{lstlisting}
+
+    \pause
+    \begin{center}
+    \begin{tabular}{@{}lll@{}}
+    \toprule
+    Příkaz & Co smaže & Vrací \\ \midrule
+    \texttt{del s[i]}    & prvek na indexu & nic \\
+    \texttt{s.pop()}     & poslední prvek  & smazaný prvek \\
+    \texttt{s.remove(x)} & první výskyt x  & nic \\
+    \texttt{s.clear()}   & vše             & nic \\ \bottomrule
+    \end{tabular}
+    \end{center}
+
+\end{frame}
+
+% ==========================================================
+\section{Řazení}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 11: sort
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Řazení}
+
+\begin{lstlisting}
+seznam = [4, 7, 8, 3, 5, 2]
+seznam.sort()                # [2, 3, 4, 5, 7, 8] -- in-place!
+seznam.sort(reverse=True)    # [8, 7, 5, 4, 3, 2]
+\end{lstlisting}
+
+    \pause
+    \bigskip
+    \begin{exampleblock}{\texttt{sorted()} vs \texttt{sort()}}
+\begin{lstlisting}
+# sort() mění původní seznam:
+cisla.sort()
+
+# sorted() vrátí nový seznam, původní nechá:
+novy = sorted(cisla)
+\end{lstlisting}
+    \end{exampleblock}
+
+\end{frame}
+
+% ==========================================================
+\section{Praktické příklady}
+% ==========================================================
+
+% ----------------------------------------------------------
+% SNÍMEK 12: Balíček karet
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Balíček karet --- vnořené cykly}
+
+\begin{lstlisting}
+balicek = []
+for barva in ['♠', '♥', '♦', '♣']:
+    for hodnota in list(range(2, 11)) + ['J','Q','K','A']:
+        balicek.append(str(hodnota) + barva)
+
+print(len(balicek))   # 52
+print(balicek[:5])    # ['2♠', '3♠', '4♠', '5♠', '6♠']
+\end{lstlisting}
+
+    \pause
+    \begin{block}{Proč to funguje?}
+        \begin{itemize}
+            \item 4 barvy × 13 hodnot = \textbf{52 karet}
+            \item \texttt{range(2, 11)} dá $[2, 3, \ldots, 10]$ (9 prvků)
+            \item \texttt{+ ['J','Q','K','A']} přidá figury (4 prvky)
+            \item Celkem 13 hodnot na barvu
+        \end{itemize}
+    \end{block}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 13: List comprehension
+% ----------------------------------------------------------
+\begin{frame}[fragile]{List comprehension}
+
+    \begin{block}{Tradiční přístup}
+\begin{lstlisting}
+ovoce  = ["apple","banana","cherry","kiwi","mango"]
+ovoceA = []
+for x in ovoce:
+    if "a" in x:
+        ovoceA.append(x)
+\end{lstlisting}
+    \end{block}
+
+    \pause
+    \begin{exampleblock}{List comprehension (kratší zápis)}
+\begin{lstlisting}
+ovoceB = [x for x in ovoce if "a" in x]
+# ['apple', 'banana', 'mango']
+\end{lstlisting}
+    \end{exampleblock}
+
+    \pause
+    \begin{alertblock}{Obecná forma}
+        \texttt{[\textbf{výraz} for \textbf{prvek} in \textbf{sekvence} if \textbf{podmínka}]}
+    \end{alertblock}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 14: Vícerozměrné seznamy
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Vícerozměrné seznamy}
+
+\begin{lstlisting}
+studenti = [
+    ["Jirka", "7.A", 1.28],
+    ["Fanda", "3.A", 2.33],
+    ["Jana",  "3.B", 1.10],
+]
+print(studenti[1])      # ["Fanda", "3.A", 2.33]
+print(studenti[2][0])   # "Jana"
+\end{lstlisting}
+
+    \pause
+    \bigskip
+    \begin{block}{Procházení s rozbalením (unpacking)}
+\begin{lstlisting}
+for student in studenti:
+    jmeno, trida, prumer = student
+    print(f"{jmeno:8} {trida}  {prumer:.2f}")
+\end{lstlisting}
+    \end{block}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 15: Pokročilé řazení
+% ----------------------------------------------------------
+\begin{frame}[fragile]{Pokročilé řazení --- \texttt{key=}}
+
+\begin{lstlisting}
+studenti = [["Adam",3],["Cyril",1],["Dan",2]]
+
+# Seřadit podle druhého sloupce (čísla):
+studenti.sort(key=lambda x: x[1])
+
+# Seřadit sestupně:
+studenti.sort(key=lambda x: x[1], reverse=True)
+\end{lstlisting}
+
+    \pause
+    \begin{exampleblock}{Lambda funkce}
+        \texttt{lambda x: x[1]} je anonymní funkce --- zkratka za:
+\begin{lstlisting}
+def klic(x):
+    return x[1]
+\end{lstlisting}
+    \end{exampleblock}
+
+\end{frame}
+
+% ----------------------------------------------------------
+% SNÍMEK 16: Shrnutí + zadání
+% ----------------------------------------------------------
+\begin{frame}{Shrnutí + domácí úloha}
+
+    \begin{block}{Co jsme se naučili}
+        \begin{itemize}
+            \item Vytváření a indexování seznamů (včetně záporných indexů)
+            \item Iterace: \texttt{while} s indexem nebo \texttt{for}
+            \item Mutabilita: list je měnitelný, string není
+            \item Přidávání: \texttt{append}, \texttt{extend}
+            \item Mazání: \texttt{del}, \texttt{pop}, \texttt{remove}, \texttt{clear}
+            \item Řazení: \texttt{sort()}, \texttt{sort(reverse=True)}
+            \item List comprehension
+            \item Vícerozměrné seznamy
+        \end{itemize}
+    \end{block}
+
+    \pause
+    \begin{exampleblock}{Domácí úloha (viz zadání)}
+        Správce výsledků --- sestavte a zpracujte seznam
+        studentů a jejich výsledků z testu.
+    \end{exampleblock}
+
+    \bigskip
+    \centering
+    \textbf{Děkuji za pozornost!}
+
+\end{frame}
+
+\end{document}

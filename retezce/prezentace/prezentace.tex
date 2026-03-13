@@ -1,0 +1,427 @@
+% =========================================================
+% prezentace.tex -- Sekvenční datové typy: Řetězce
+% Beamer prezentace, Seminář IVT, 3. ročník gymnázia
+%
+% Kompilace: XeLaTeX
+%   latexmk -xelatex -cd prezentace/prezentace.tex
+% =========================================================
+
+\documentclass[12pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamersize{text margin left=6mm, text margin right=6mm}
+
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+\usepackage{fontspec}
+
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{0,120,0}
+\definecolor{codepurple}{RGB}{120,0,140}
+\definecolor{codeblue}{RGB}{0,0,180}
+
+\lstdefinestyle{pyslide}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codepurple},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single, framerule=0.4pt,
+    tabsize=4,
+    numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+}
+\lstset{style=pyslide}
+
+\usepackage{csquotes}
+\newcommand{\uv}[1]{\enquote{#1}}
+
+\title{Sekvenční datové typy}
+\subtitle{Řetězce (\texttt{str})}
+\author{Seminář IVT}
+\institute{3.~ročník gymnázia}
+\date{2025/2026}
+
+% =========================================================
+\begin{document}
+% =========================================================
+
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Obsah}\tableofcontents\end{frame}
+
+% ==========================================================
+\section{Co je řetězec?}
+% ==========================================================
+
+\begin{frame}[fragile]{Co je řetězec (\texttt{str})?}
+    \begin{block}{Definice}
+        \textbf{Řetězec} je \emph{neměnitelná, uspořádaná sekvence znaků}.\\
+        Patří mezi \textbf{sekvenční datové typy} --- spolu s~listy, n-ticemi\ldots
+    \end{block}
+    \pause
+\begin{lstlisting}
+s1 = "Ahoj světe"    # dvojité uvozovky
+s2 = 'Ahoj světe'    # jednoduché uvozovky (stejné)
+s3 = """Víceřádkový
+text."""             # trojité uvozovky
+\end{lstlisting}
+    \pause
+    \begin{exampleblock}{Python 3 = vždy Unicode}
+        Přirozeně funguje čeština, emoji a~libovolné světové písmo.
+    \end{exampleblock}
+\end{frame}
+
+% ==========================================================
+\section{Literály a speciální znaky}
+% ==========================================================
+
+\begin{frame}[fragile]{Literály a prefixy}
+    \begin{columns}
+        \column{0.48\textwidth}
+        \begin{block}{Způsoby zápisu}
+\begin{lstlisting}
+"Ahoj"   # dvojité ""
+'Ahoj'   # jednoduché ''
+"""Víceřádkový
+text."""
+\end{lstlisting}
+        \end{block}
+        \pause
+        \column{0.48\textwidth}
+        \begin{exampleblock}{Prefixy}
+\begin{lstlisting}
+r"C:\nový\soubor"
+# raw: \n = literál
+
+f"Ahoj, {jmeno}!"
+# f-string: výrazy v {}
+\end{lstlisting}
+        \end{exampleblock}
+    \end{columns}
+    \pause
+    \bigskip
+    \begin{alertblock}{Proč oba typy uvozovek?}
+\begin{lstlisting}
+print("řekl 'ahoj'")  # '' uvnitř ""
+print('řekl "ahoj"')  # "" uvnitř ''
+\end{lstlisting}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Speciální znaky}
+    \begin{center}
+    \begin{tabular}{@{}lll@{}}
+    \toprule
+    Sekvence & Název & Příklad \\ \midrule
+    \texttt{\textbackslash n} & nový řádek & \texttt{"ř1\textbackslash nř2"} \\
+    \texttt{\textbackslash t} & tabulátor  & \texttt{"jméno:\textbackslash tJan"} \\
+    \texttt{\textbackslash\textbackslash} & zpětné lomítko & \texttt{"C:\textbackslash\textbackslash Users"} \\
+    \texttt{\textbackslash xHH} & ASCII hex & \texttt{\textbackslash x41} = \texttt{A} \\
+    \texttt{\textbackslash UHHHHHHHH} & Unicode & \texttt{\textbackslash U0001F642} = 🙂 \\
+    \texttt{\textbackslash N\{název\}} & Unicode název & \texttt{\textbackslash N\{BLACK CHESS KNIGHT\}} \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+\end{frame}
+
+% ==========================================================
+\section{Základní operace a print()}
+% ==========================================================
+
+\begin{frame}[fragile]{Základní operace}
+\begin{lstlisting}
+s = "Ahoj"
+t = " světe"
+print(s + t)         # "Ahoj světe" -- zřetězení
+print(s * 3)         # "AhojAhojAhoj" -- opakování
+print(len(s))        # 4 -- délka
+print("ho" in s)     # True -- test přítomnosti
+\end{lstlisting}
+    \pause
+    \begin{alertblock}{Pozor: \texttt{+} vyžaduje stejný typ}
+\begin{lstlisting}
+vek = 17
+# "Věk: " + vek    # CHYBA: TypeError
+"Věk: " + str(vek) # OK: str()
+f"Věk: {vek}"      # elegantněji: f-string
+\end{lstlisting}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{print()} --- \texttt{sep=} a \texttt{end=}}
+\begin{lstlisting}
+# sep -- oddělovač (výchozí: " ")
+print("Jan", "Petr", "Eva")           # Jan Petr Eva
+print("Jan", "Petr", "Eva", sep=", ") # Jan, Petr, Eva
+print("Jan", "Petr", "Eva", sep="\n") # každý na řádek
+
+# end -- ukončení (výchozí: "\n")
+print("Řádek 1 ", end="")
+print("pokračuje zde")
+\end{lstlisting}
+\end{frame}
+
+% ==========================================================
+\section{F-stringy}
+% ==========================================================
+
+\begin{frame}[fragile]{F-stringy}
+    \begin{block}{Syntax}
+        Prefix \texttt{f} + výrazy v~\texttt{\{\}}
+    \end{block}
+\begin{lstlisting}
+jmeno = "Jana"
+vek   = 17
+print(f"Jmenuji se {jmeno}, je mi {vek} let.")
+print(f"Za rok mi bude {vek + 1} let.")
+print(f"Jméno velkými: {jmeno.upper()}")
+print(f"{7} + {3} = {7 + 3}")
+\end{lstlisting}
+    \pause
+    \begin{exampleblock}{Výhoda oproti zřetězení}
+        Automatická konverze na \texttt{str}, čitelnější kód,
+        výrazy přímo v~textu.\\
+        Podrobné formátování (\texttt{:.2f}, \texttt{:>10}\ldots) --- lekce o~formátování.
+    \end{exampleblock}
+\end{frame}
+
+% ==========================================================
+\section{Indexování a slicing}
+% ==========================================================
+
+\begin{frame}{Indexování a záporné indexy}
+    \begin{center}
+    \begin{tikzpicture}[
+        cell/.style={rectangle, draw=gray!60, minimum width=1.2cm, minimum height=0.75cm,
+                     font=\ttfamily},
+        idx/.style={font=\scriptsize, text=blue!70!black},
+        nidx/.style={font=\scriptsize, text=orange!80!black},
+    ]
+    \foreach \val/\i/\ni in {č/0/-8, o/1/-7, k/2/-6, o/3/-5, l/4/-4, á/5/-3, d/6/-2, a/7/-1}{
+        \pgfmathsetmacro\xpos{\i * 1.38}
+        \node[cell] at (\xpos, 0) {\val};
+        \node[idx]  at (\xpos, 0.62) {\i};
+        \node[nidx] at (\xpos, -0.62) {\ni};
+    }
+    \node[left, idx]  at (-1.0, 0.62)  {index:};
+    \node[left, nidx] at (-1.0, -0.62) {záp.:};
+    \end{tikzpicture}
+    \end{center}
+    \pause
+\begin{lstlisting}
+slovo = "čokoláda"
+print(slovo[0])    # 'č' -- první
+print(slovo[-1])   # 'a' -- poslední
+print(slovo[-2])   # 'd' -- předposlední
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Slicing a krok}
+\begin{lstlisting}
+slovo = "čokoláda"
+print(slovo[0:4])   # 'čoko'
+print(slovo[:4])    # 'čoko'  (od začátku)
+print(slovo[4:])    # 'láda'  (do konce)
+print(slovo[-3:])   # 'áda'   (poslední 3)
+print(slovo[::2])   # 'čkld'  (každý druhý)
+print(slovo[::-1])  # 'adálokoč' (obrácení)
+\end{lstlisting}
+    \pause
+    \begin{exampleblock}{Pravidlo: \texttt{[od:do]}}
+        Levá hranice \textbf{inkluzivní}, pravá \textbf{exkluzivní}.\\
+        \texttt{slovo[1:4]} → indexy 1, 2, 3
+    \end{exampleblock}
+\end{frame}
+
+% ==========================================================
+\section{Neměnitelnost}
+% ==========================================================
+
+\begin{frame}[fragile]{Immutable vs mutable}
+    \begin{columns}
+        \column{0.48\textwidth}
+        \begin{alertblock}{\texttt{str} --- immutable}
+\begin{lstlisting}
+s = "Ahoj"
+s[0] = "a"
+# TypeError!
+\end{lstlisting}
+        \end{alertblock}
+        \column{0.48\textwidth}
+        \begin{exampleblock}{\texttt{list} --- mutable}
+\begin{lstlisting}
+l = [1, 2, 3]
+l[0] = 99
+# OK: l = [99,2,3]
+\end{lstlisting}
+        \end{exampleblock}
+    \end{columns}
+    \pause
+    \bigskip
+    \begin{block}{Aliasing u řetězců nevadí}
+\begin{lstlisting}
+a = "Ahoj"
+b = a          # b ukazuje na stejný objekt
+a = "Čau"      # a ukazuje na NOVÝ objekt
+print(b)       # 'Ahoj' -- b se nezměnilo
+\end{lstlisting}
+    \end{block}
+\end{frame}
+
+% ==========================================================
+\section{Iterace}
+% ==========================================================
+
+\begin{frame}[fragile]{Procházení řetězce}
+    \begin{columns}
+        \column{0.48\textwidth}
+        \begin{block}{\texttt{for} (přímý přístup)}
+\begin{lstlisting}
+for znak in "Ahoj":
+    print(znak, end=" ")
+# A h o j
+\end{lstlisting}
+        \end{block}
+        \pause
+        \column{0.48\textwidth}
+        \begin{block}{\texttt{enumerate} (index + znak)}
+\begin{lstlisting}
+for i, z in enumerate("Ahoj"):
+    print(f"[{i}]='{z}'")
+# [0]='A'
+# [1]='h'
+# ...
+\end{lstlisting}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% ==========================================================
+\section{Metody}
+% ==========================================================
+
+\begin{frame}[fragile]{Metody --- přehled}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \begin{block}{Velikost písmen}
+\begin{lstlisting}
+s = "ahoj světe"
+s.upper()      # 'AHOJ SVĚTE'
+s.lower()      # 'ahoj světe'
+s.capitalize() # 'Ahoj světe'
+s.title()      # 'Ahoj Světe'
+\end{lstlisting}
+        \end{block}
+        \pause
+        \column{0.46\textwidth}
+        \begin{block}{Ořezání mezer}
+\begin{lstlisting}
+s = "  text  "
+s.strip()   # 'text'
+s.lstrip()  # 'text  '
+s.rstrip()  # '  text'
+\end{lstlisting}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Metody --- hledání a transformace}
+    \begin{block}{Hledání}
+\begin{lstlisting}
+s = "abrakadabra"
+s.count("a")   # 5 -- počet výskytů
+s.find("k")    # 4 -- index (-1 pokud není)
+s.index("k")   # 4 -- index (ValueError pokud není)
+\end{lstlisting}
+    \end{block}
+    \pause
+    \begin{exampleblock}{Transformace}
+\begin{lstlisting}
+s = "ahoj světe"
+s.replace("ahoj", "čau")   # 'čau světe'
+s.replace("e", "E")        # nahradí VŠECHNY výskyty
+\end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{Metody --- \texttt{split} a \texttt{join}}
+    \begin{block}{\texttt{split()} → list}
+\begin{lstlisting}
+věta  = "Jan Petr Eva Lucie"
+slova = věta.split()    # ['Jan','Petr','Eva','Lucie']
+
+datum = "2025-12-31"
+části = datum.split("-") # ['2025','12','31']
+\end{lstlisting}
+    \end{block}
+    \pause
+    \begin{exampleblock}{\texttt{join()} → str (obrácená operace)}
+\begin{lstlisting}
+" | ".join(slova)         # 'Jan | Petr | Eva | Lucie'
+", ".join(["A","B","C"])  # 'A, B, C'
+\end{lstlisting}
+    \end{exampleblock}
+    \pause
+    \begin{alertblock}{Propojení s listy}
+        \texttt{split()} vrátí list; \texttt{join()} přijme list.
+        Most mezi oběma světy.
+    \end{alertblock}
+\end{frame}
+
+% ==========================================================
+\section{ASCII a Unicode}
+% ==========================================================
+
+\begin{frame}[fragile]{ASCII a Unicode --- \texttt{ord} a \texttt{chr}}
+\begin{lstlisting}
+print(ord("A"))     # 65  -- kódový bod 'A'
+print(ord("a"))     # 97
+print(ord("Č"))     # 268
+
+print(chr(65))      # 'A'
+print(chr(268))     # 'Č'
+print(chr(0x1F600)) # 😀
+\end{lstlisting}
+    \pause
+    \begin{block}{Princip Caesarovy šifry}
+\begin{lstlisting}
+znak  = "H"
+posun = 3
+zasifrovany = chr((ord(znak) - ord("A") + posun) % 26 + ord("A"))
+print(zasifrovany)   # 'K'
+\end{lstlisting}
+    \end{block}
+\end{frame}
+
+% ==========================================================
+
+\begin{frame}{Shrnutí + domácí úloha}
+    \begin{block}{Co jsme se naučili}
+        \begin{itemize}
+            \item Způsoby zápisu řetězců, prefixy \texttt{r} a \texttt{f}
+            \item Operátory: \texttt{+}, \texttt{*}, \texttt{len()}, \texttt{in}
+            \item F-stringy --- vkládání výrazů do textu
+            \item Indexování a slicing (včetně záporných indexů a kroku)
+            \item Immutabilita vs listy
+            \item Iterace: \texttt{for}, \texttt{while}, \texttt{enumerate()}
+            \item Metody: změna velikosti, ořez, hledání, \texttt{replace}, \texttt{split}/\texttt{join}
+            \item \texttt{ord()} a \texttt{chr()} --- znaky jako čísla
+        \end{itemize}
+    \end{block}
+    \pause
+    \begin{exampleblock}{Domácí úloha (viz zadání)}
+        \textbf{Caesarova šifra} --- implementace šifrování
+        a~dešifrování textu pomocí \texttt{ord()} a \texttt{chr()}.
+    \end{exampleblock}
+    \bigskip\centering\textbf{Děkuji za pozornost!}
+\end{frame}
+
+\end{document}

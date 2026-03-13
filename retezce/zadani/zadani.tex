@@ -1,0 +1,231 @@
+% =========================================================
+% zadani.tex -- Domácí úkol: Caesarova šifra
+% Seminář IVT, 3. ročník gymnázia
+%
+% Kompilace: XeLaTeX
+%   latexmk -xelatex -cd zadani/zadani.tex
+% =========================================================
+
+\documentclass[12pt, a4paper]{article}
+
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+\usepackage{fontspec}
+
+\usepackage[top=20mm, bottom=20mm, left=22mm, right=22mm]{geometry}
+
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codeblue}{RGB}{0,0,180}
+\definecolor{codegreen}{RGB}{0,120,0}
+\definecolor{codepurple}{RGB}{120,0,140}
+
+\lstdefinestyle{python}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codepurple},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    tabsize=4,
+    numbers=none,
+}
+\lstset{style=python}
+
+\usepackage{csquotes}
+\newcommand{\uv}[1]{\enquote{#1}}
+
+\usepackage{mdframed}
+\newmdenv[
+    linewidth=1.5pt,
+    linecolor=blue!60!black,
+    backgroundcolor=blue!3,
+    innertopmargin=10pt, innerbottommargin=10pt,
+    innerleftmargin=12pt, innerrightmargin=12pt,
+]{zadanibox}
+
+\newmdenv[
+    linewidth=1.5pt,
+    linecolor=orange!70!black,
+    backgroundcolor=orange!5,
+    innertopmargin=10pt, innerbottommargin=10pt,
+    innerleftmargin=12pt, innerrightmargin=12pt,
+]{bonusbox}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black}
+
+% =========================================================
+\begin{document}
+% =========================================================
+
+\begin{center}
+    {\LARGE \textbf{Domácí úkol: Caesarova šifra}}\\[0.5em]
+    {\large Seminář IVT --- 3.~ročník gymnázia}\\[0.3em]
+    {\normalsize Odevzdat do týdne od hodiny (uploadem do Google Classroom)}
+\end{center}
+
+\bigskip\hrule\bigskip
+
+\section*{Historický kontext}
+
+Caesarova šifra je jednou z~nejstarších šifrovacích metod.
+Julius Caesar ji používal při vojenské komunikaci --- každé písmeno zprávy
+posunul v~abecedě o~pevný počet míst.
+Písmeno \textbf{A} se posune o~3 místa na \textbf{D},
+\textbf{B} na \textbf{E}, \ldots, \textbf{Z} se \uv{obtočí} zpět na \textbf{C}.
+
+\bigskip
+
+\textbf{Příklad} (posun $n = 3$):
+
+\begin{center}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Původní text:    & A & H & O & J & \texttt{\_} & S & V & E & T & E \\
+Zašifrovaný text: & D & K & R & M & \texttt{\_} & V & Y & H & W & H \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mezery a~interpunkce se nemění --- přenášejí se beze změny.
+
+\bigskip
+
+\section*{Cíl}
+
+Implementovat Caesarovu šifru v~Pythonu s~využitím funkcí
+\texttt{ord()} a~\texttt{chr()}.
+
+\bigskip
+
+\section*{Povinné zadání}
+
+\begin{zadanibox}
+Napište soubor \texttt{ukol.py} s~následujícími funkcemi:
+
+\begin{enumerate}
+
+    \item \textbf{\texttt{posun\_pismene(pismeno, n)}}\\
+          Posune jedno \textbf{velké písmeno} \texttt{A--Z} o~\texttt{n}~míst
+          v~abecedě. Posun se obtočí (modulo~26):
+          po~\textbf{Z} následuje \textbf{A}.
+          Nevolá žádné jiné funkce --- jen \texttt{ord()} a~\texttt{chr()}.
+
+          \textbf{Nápověda:}
+          \begin{lstlisting}
+# Postup:
+# 1. Převeď písmeno na číslo 0--25:   ord(pismeno) - ord("A")
+# 2. Přičti posun a zaokrouhli modulo 26
+# 3. Převeď zpět na písmeno:          chr(... + ord("A"))
+          \end{lstlisting}
+
+    \item \textbf{\texttt{zasifrovar(text, n)}}\\
+          Zašifruje celý řetězec \texttt{text} posunem \texttt{n}.
+          Velká písmena (\texttt{A--Z}) posune o~\texttt{n}~míst.
+          Malá písmena (\texttt{a--z}) nejprve převede na velká
+          (\texttt{upper()}), pak posune.
+          Vše ostatní (mezery, číslice, interpunkce) přenese beze změny.
+
+    \item \textbf{\texttt{desifrovar(text, n)}}\\
+          Dešifruje text zašifrovaný posunem \texttt{n}.
+          \textbf{Nápověda:} dešifrování je zašifrování s~opačným posunem.
+          Jak to zapsat jedním řádkem pomocí \texttt{zasifrovar}?
+
+    \item \textbf{Výstup skriptu}\\
+          Skript musí:
+          \begin{itemize}
+              \item Zašifrovat alespoň \textbf{3 různé zprávy} různými posuny.
+              \item Každou zprávu pak dešifrovat a~ověřit, že dostanete originál.
+              \item Výstup přehledně formátovat (viz ukázka níže).
+          \end{itemize}
+
+\end{enumerate}
+\end{zadanibox}
+
+\bigskip
+
+\subsection*{Ukázka očekávaného výstupu}
+
+\begin{lstlisting}
+Zpráva:        AHOJ SVETE
+Posun:         3
+Zašifrováno:   DKRM VYHWH
+Dešifrováno:   AHOJ SVETE
+Shoda:         True
+
+Zpráva:        PYTHON JE SUPER
+Posun:         13
+Zašifrováno:   CLGUBA WR FHCRE
+Dešifrováno:   PYTHON JE SUPER
+Shoda:         True
+\end{lstlisting}
+
+\bigskip
+
+\section*{Bonusová část}
+
+\begin{bonusbox}
+\textbf{Bonus A --- Zachování malých písmen:}\\
+Upravte \texttt{zasifrovar} tak, aby malá písmena zůstala malá
+(nekonvertovala se na velká). Tedy \texttt{"ahoj"} se zašifruje jako
+\texttt{"dkrm"}, ne \texttt{"DKRM"}.
+
+\medskip
+
+\textbf{Bonus B --- ROT13:}\\
+ROT13 je speciální případ Caesarovy šifry s~posunem~13.
+Protože $13 + 13 = 26$, zašifrování a~dešifrování jsou identické operace.\\
+Napište funkci \texttt{rot13(text)}, která použije \texttt{zasifrovar}
+s~posunem~13, a~ověřte:
+\begin{lstlisting}
+print(rot13(rot13("AHOJ")))   # musí vytisknout: AHOJ
+\end{lstlisting}
+
+\medskip
+
+\textbf{Bonus C --- Útok hrubou silou:}\\
+Máte zašifrovaný text, ale neznáte posun.
+Napište funkci \texttt{hruba\_sila(text)}, která vytiskne všech 26~možných
+dešifrování (pro posun $n = 0, 1, \ldots, 25$).
+Člověk pak může vizuálně identifikovat, které dešifrování dává smysluplný text.
+
+\begin{lstlisting}
+hruba_sila("DKRM VYHWH")
+# n= 0:  DKRM VYHWH
+# n= 1:  CJQL UXGVG
+# n= 2:  BIPK TWFUF
+# n= 3:  AHOJ SVETE   <-- tohle dává smysl!
+# ...
+\end{lstlisting}
+
+\end{bonusbox}
+
+\bigskip\hrule\bigskip
+
+\subsection*{Co je povoleno}
+
+\begin{itemize}
+    \item Vše probírané na hodině: řetězce, cykly, podmínky, funkce.
+    \item \texttt{ord()}, \texttt{chr()}, \texttt{upper()}, \texttt{lower()},
+          \texttt{isalpha()}, \texttt{isupper()}, \texttt{islower()}.
+    \item \textbf{Není povoleno} použít hotové kryptografické knihovny.
+\end{itemize}
+
+\subsection*{Hodnocení}
+
+\begin{itemize}
+    \item \texttt{posun\_pismene()} správně s~obtočením: \textbf{2~body}
+    \item \texttt{zasifrovar()} + \texttt{desifrovar()}: \textbf{4~body}
+    \item Přehledný výstup se 3 ověřenými zprávami: \textbf{2~body}
+    \item Bonus A (malá písmena): \textbf{2~body}
+    \item Bonus B (ROT13): \textbf{1~bod}
+    \item Bonus C (hrubá síla): \textbf{2~body}
+\end{itemize}
+
+\end{document}
