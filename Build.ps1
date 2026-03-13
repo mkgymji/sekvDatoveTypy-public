@@ -130,9 +130,12 @@ function Invoke-Latexmk {
             $fullPath
         $exitCode = $LASTEXITCODE
     } finally { Pop-Location }
-    if ($exitCode -ne 0) {
+    # latexmk vraci 0 i pri nekterych chybach -- overime take existenci PDF
+    $pdfPath = [System.IO.Path]::ChangeExtension($fullPath, ".pdf")
+    $logPath = [System.IO.Path]::ChangeExtension($fullPath, ".log")
+    $failed  = ($exitCode -ne 0) -or (-not (Test-Path $pdfPath))
+    if ($failed) {
         Write-Host "  [CHYBA] $label" -ForegroundColor Red
-        $logPath = [System.IO.Path]::ChangeExtension($fullPath, ".log")
         if (Test-Path $logPath) {
             Write-Host "  --- posledni radky logu ---" -ForegroundColor DarkGray
             Get-Content $logPath | Select-Object -Last 20 |
@@ -140,10 +143,7 @@ function Invoke-Latexmk {
         }
         return $false
     }
-    $pdfPath = [System.IO.Path]::ChangeExtension($fullPath, ".pdf")
-    $pdfSize = if (Test-Path $pdfPath) {
-        "{0:N0} KB" -f (([System.IO.FileInfo]$pdfPath).Length / 1KB)
-    } else { "?" }
+    $pdfSize = "{0:N0} KB" -f (([System.IO.FileInfo]$pdfPath).Length / 1KB)
     Write-Host "  [OK] $label  ($pdfSize)" -ForegroundColor Green
     return $true
 }
