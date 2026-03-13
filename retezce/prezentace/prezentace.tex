@@ -125,7 +125,7 @@ print('řekl "ahoj"')  # "" uvnitř ''
     \texttt{\textbackslash t} & tabulátor  & \texttt{"jméno:\textbackslash tJan"} \\
     \texttt{\textbackslash\textbackslash} & zpětné lomítko & \texttt{"C:\textbackslash\textbackslash Users"} \\
     \texttt{\textbackslash xHH} & ASCII hex & \texttt{\textbackslash x41} = \texttt{A} \\
-    \texttt{\textbackslash UHHHHHHHH} & Unicode & \texttt{\textbackslash U0001F642} = 🙂 \\
+    \texttt{\textbackslash UHHHHHHHH} & Unicode & \texttt{\textbackslash U0001F642} (emoji) \\
     \texttt{\textbackslash N\{název\}} & Unicode název & \texttt{\textbackslash N\{BLACK CHESS KNIGHT\}} \\
     \bottomrule
     \end{tabular}
@@ -388,7 +388,7 @@ print(ord("Č"))     # 268
 
 print(chr(65))      # 'A'
 print(chr(268))     # 'Č'
-print(chr(0x1F600)) # 😀
+print(chr(0x1F600)) # emoji
 \end{lstlisting}
     \pause
     \begin{block}{Princip Caesarovy šifry}

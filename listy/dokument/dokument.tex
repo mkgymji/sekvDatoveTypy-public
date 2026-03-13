@@ -406,8 +406,8 @@ Příkaz / metoda   & Co smaže                  & Vrací   \\ \midrule
 Pokud hodnota v~seznamu není, \texttt{remove} vyhodí chybu \texttt{ValueError}.
 Proto ji vždy nejdříve ověřte operátorem \texttt{in}:
 \begin{lstlisting}
-if "♥A" in balicek:
-    balicek.remove("♥A")
+if "SA" in balicek:
+    balicek.remove("SA")
 \end{lstlisting}
 \end{notebox}
 
@@ -443,12 +443,12 @@ velké množství dat jednoduše:
 
 \begin{lstlisting}[caption={Vytvoření celého balíčku hracích karet.}]
 balicek = []
-for barva in ['♠', '♥', '♦', '♣']:
+for barva in ['P', 'S', 'K', 'T']:   # piky, srdce, karo, trefle
     for hodnota in list(range(2, 11)) + ['J', 'Q', 'K', 'A']:
         balicek.append(str(hodnota) + barva)
 
 print(len(balicek))   # 52
-print(balicek[:5])    # ['2♠', '3♠', '4♠', '5♠', '6♠']
+print(balicek[:5])    # ['2P', '3P', '4P', '5P', '6P']
 \end{lstlisting}
 
 Vnitřní cyklus pro každou barvu projde 13 hodnot (2--10, J, Q, K, A).

@@ -335,14 +335,14 @@ b.extend([3, 4])  # [1, 2, 3, 4]    -- prvky zvlášť
 \begin{frame}[fragile]{Mazání prvků}
 
 \begin{lstlisting}
-balicek = ["♦10", "♣J", "♥A", "♠2", "♠Q"]
+balicek = ["K10", "TJ", "SA", "P2", "PQ"]
 
-del balicek[0]         # smaže první:  ["♣J","♥A","♠2","♠Q"]
+del balicek[0]         # smaže první:  ["TJ","SA","P2","PQ"]
 
-karta = balicek.pop()  # odebere poslední, vrátí "♠Q"
+karta = balicek.pop()  # odebere poslední, vrátí "PQ"
 
-if "♥A" in balicek:
-    balicek.remove("♥A")  # odstraní první výskyt
+if "SA" in balicek:
+    balicek.remove("SA")  # odstraní první výskyt
 
 balicek.clear()        # vyprázdní: []
 \end{lstlisting}
@@ -401,12 +401,12 @@ novy = sorted(cisla)
 
 \begin{lstlisting}
 balicek = []
-for barva in ['♠', '♥', '♦', '♣']:
+for barva in ['P', 'S', 'K', 'T']:   # piky, srdce, karo, trefle
     for hodnota in list(range(2, 11)) + ['J','Q','K','A']:
         balicek.append(str(hodnota) + barva)
 
 print(len(balicek))   # 52
-print(balicek[:5])    # ['2♠', '3♠', '4♠', '5♠', '6♠']
+print(balicek[:5])    # ['2P', '3P', '4P', '5P', '6P']
 \end{lstlisting}
 
     \pause

@@ -171,7 +171,7 @@ Sekvence & Název & Příklad výstupu \\ \midrule
 \texttt{\textbackslash "}  & dvojitá uvozovka  & \texttt{"} uvnitř \texttt{""} \\
 \texttt{\textbackslash xHH} & ASCII hex kód   & \texttt{\textbackslash x41} = \texttt{A} \\
 \texttt{\textbackslash uHHHH} & Unicode 4~hex & \texttt{\textbackslash u010D} = \texttt{č} \\
-\texttt{\textbackslash UHHHHHHHH} & Unicode 8~hex & \texttt{\textbackslash U0001F642} = 🙂 \\
+\texttt{\textbackslash UHHHHHHHH} & Unicode 8~hex & \texttt{\textbackslash U0001F642} (emoji) \\
 \texttt{\textbackslash N\{název\}} & Unicode dle názvu & \texttt{\textbackslash N\{BLACK CHESS KNIGHT\}} \\
 \bottomrule
 \end{tabular}
@@ -182,8 +182,8 @@ print("řádek 1\nřádek 2")     # dva řádky
 print("jméno:\tJana")          # tabulátor
 print("C:\\Users\\Jan")        # cesta (dvojité lomítko)
 print("\x41\x42\x43")          # 'ABC'
-print("\U0001F642")             # 🙂
-print("\N{BLACK CHESS KNIGHT}") # ♞
+print("\U0001F642")             # smiley emoji
+print("\N{BLACK CHESS KNIGHT}") # sachovy kone
 \end{lstlisting}
 
 \begin{notebox}
@@ -582,7 +582,7 @@ print(ord("Č"))     # 268  -- Unicode kódový bod
 
 print(chr(65))      # 'A'  -- znak s kódem 65
 print(chr(268))     # 'Č'
-print(chr(0x1F600)) # 😀  -- emoji (hexadecimální kód)
+print(chr(0x1F600)) # emoji (hexadecimalni kod)
 \end{lstlisting}
 
 Tabulka vybraných kódových bodů ASCII (prvních 128 Unicode znaků):
