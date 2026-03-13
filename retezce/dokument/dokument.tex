@@ -106,7 +106,7 @@
 \begin{defbox}
 \textbf{Řetězec} (\texttt{str}) je \emph{neměnitelná, uspořádaná sekvence znaků}.
 Každý znak má svůj index (pořadové číslo). Řetězce patří mezi
-\textbf{sekvenční datové typy} --- spolu s listy, n-ticemi a dalšími.
+\textbf{sekvenční datové typy} --- spolu se seznamy, n-ticemi a dalšími.
 \end{defbox}
 
 Řetězce slouží k ukládání a zpracování textu --- jmen, vět, kódu, souborových cest
@@ -198,7 +198,7 @@ cesta = r"C:\Users\Jan\nové"  # \n se NEBERE jako nový řádek
 \section{Základní operace}
 % =========================================================
 
-Operátory se řetězci fungují analogicky s~listy:
+Operátory se řetězci fungují analogicky se~seznamy:
 
 \begin{lstlisting}
 s = "Ahoj"
@@ -500,10 +500,10 @@ print(s.replace("ahoj", "čau"))   # 'čau světe'  -- nahradí první výskyt
 print(s.replace("e", "E"))        # 'ahoj světE'  -- nahradí VŠECHNY výskyty
 \end{lstlisting}
 
-\subsection{Split a join --- propojení s listy}
+\subsection{Split a join --- propojení se seznamy}
 
 Metody \texttt{split()} a \texttt{join()} slouží jako \uv{most} mezi řetězci
-a listy. Jsou to jedny z~nejpoužívanějších metod v~praxi.
+a seznamy. Jsou to jedny z~nejpoužívanějších metod v~praxi.
 
 \begin{lstlisting}[caption={\texttt{split()} --- rozdělí řetězec na seznam slov.}]
 věta = "Jan Petr Eva Lucie"
